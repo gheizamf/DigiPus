@@ -27,6 +27,10 @@ npm run dev
 
 Buka [DigiPus](http://localhost:5173), pilih **Katalog Buku**, lalu buka detail salah satu judul. Jika API terhubung, daftar dan detail buku tampil dari data backend.
 
+### Pendaftaran dan aktivasi
+
+Buka **Daftar** dan masukkan alamat email yang bisa diakses. Backend mengirim pesan **Verifikasi email DigiPus**. Buka tautannya dalam 30 menit, lengkapi profil, lalu klik **Aktifkan akun**. Kredensial SMTP dikonfigurasi di backend melalui [panduan konfigurasi proyek](../README.md#konfigurasi).
+
 ## Documentation
 
 | Lokasi | Isi |
@@ -37,7 +41,7 @@ Buka [DigiPus](http://localhost:5173), pilih **Katalog Buku**, lalu buka detail 
 | [`src/layout/`](src/layout/) | Tata letak, navigasi, dan tema Sakai. |
 | [`src/service/digipusApi.ts`](src/service/digipusApi.ts) | Klien API, sesi, dan token CSRF. |
 
-Pengembangan seluruh layanan dengan Docker dijelaskan di [README proyek](../README.md#installation).
+Pengembangan seluruh layanan dengan Docker dijelaskan di [README proyek](../README.md#instalasi).
 
 ## Testing
 

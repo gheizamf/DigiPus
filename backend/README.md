@@ -32,7 +32,21 @@ $env:DIGIPUS_MEMBER_PASSWORD = 'DigiPus-Anggota'
 $env:DIGIPUS_STAFF_PASSWORD = 'DigiPus-Petugas'
 ```
 
-Untuk verifikasi melalui SMTP eksternal, tetapkan `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, dan `DIGIPUS_MAIL_FROM`. Gunakan `DIGIPUS_PUBLIC_ORIGIN` untuk alamat frontend pada tautan verifikasi. [Konfigurasi aplikasi](src/main/resources/application.properties) menggunakan port SMTP 587 dengan STARTTLS secara bawaan.
+### Pengiriman tautan verifikasi
+
+Saat menjalankan backend langsung dari IntelliJ atau Maven Wrapper, isi variabel berikut di terminal yang sama. Docker Compose menggunakan [konfigurasi pada README utama](../README.md#konfigurasi).
+
+```powershell
+$env:SPRING_MAIL_HOST = 'smtp.gmail.com'
+$env:SPRING_MAIL_USERNAME = Read-Host 'Alamat Gmail pengirim'
+$env:DIGIPUS_MAIL_FROM = $env:SPRING_MAIL_USERNAME
+$env:SPRING_MAIL_PASSWORD = [System.Net.NetworkCredential]::new(
+    '', (Read-Host 'App Password Google' -AsSecureString)
+).Password
+$env:DIGIPUS_PUBLIC_ORIGIN = 'http://localhost:5173'
+```
+
+[Konfigurasi aplikasi](src/main/resources/application.properties) memakai port 587 dengan STARTTLS. Gunakan alamat frontend yang bisa diakses penerima untuk pengujian di perangkat lain.
 
 ## Quick start
 
@@ -58,7 +72,7 @@ Klien memperoleh nama header dan token dari `GET /api/session/csrf` untuk permin
 
 Migrasi tersimpan di [`src/main/resources/db/migration/`](src/main/resources/db/migration/). Dokumen PDF asli tersimpan pada direktori `DIGIPUS_PDF_DIRECTORY`. API pembaca memeriksa pinjaman aktif sebelum menyajikan gambar halaman.
 
-Untuk menjalankan backend bersama frontend dan PostgreSQL, ikuti [instalasi dengan Docker Compose](../README.md#installation).
+Untuk menjalankan backend bersama frontend dan PostgreSQL, ikuti [instalasi dengan Docker Compose](../README.md#instalasi).
 
 ## Testing
 
@@ -67,6 +81,6 @@ Untuk menjalankan backend bersama frontend dan PostgreSQL, ikuti [instalasi deng
 ```
 
 Untuk menjalankan pengiriman Gmail dari container, ikuti [konfigurasi Gmail
-SMTP](../README.md#configuration) di README utama.
+SMTP](../README.md#konfigurasi) di README utama.
 Endpoint `POST /api/accounts/register` mengirim tautan aktivasi melalui
 `JavaMailSender` ke alamat yang diajukan anggota.

@@ -33,8 +33,8 @@ services:
       DIGIPUS_DB_URL: jdbc:postgresql://db:5432/digipus
       DIGIPUS_DB_USER: digipus_app
       DIGIPUS_DB_PASSWORD: ${DIGIPUS_COMPOSE_DB_PASSWORD:-digipus-local-db-2026}
-      DIGIPUS_MEMBER_PASSWORD: ${DIGIPUS_COMPOSE_MEMBER_PASSWORD:-DigiPus-Anggota-Uji-26}
-      DIGIPUS_STAFF_PASSWORD: ${DIGIPUS_COMPOSE_STAFF_PASSWORD:-DigiPus-Petugas-Uji-26}
+      DIGIPUS_MEMBER_PASSWORD: ${DIGIPUS_COMPOSE_MEMBER_PASSWORD:-DigiPus-Anggota}
+      DIGIPUS_STAFF_PASSWORD: ${DIGIPUS_COMPOSE_STAFF_PASSWORD:-DigiPus-Petugas}
       DIGIPUS_PDF_DIRECTORY: /app/private-data/pdfs
       SPRING_MAIL_HOST: mailpit
       DIGIPUS_MAIL_FROM: digipus@example.test

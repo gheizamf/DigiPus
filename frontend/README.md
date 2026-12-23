@@ -1,21 +1,33 @@
 # Frontend DigiPus
 
-Vue 3, TypeScript, PrimeVue Sakai, dan Vite. Untuk menjalankan semua layanan dari Docker, ikuti [README utama](../README.md).
+Frontend DigiPus menyediakan katalog, area anggota, pembaca e-book, serta dashboard dan pengelolaan koleksi untuk petugas. Antarmuka dibangun dengan Vue 3, TypeScript, Vite, dan PrimeVue Sakai.
 
-## Pengembangan dengan Vite
+## Pengembangan lokal
 
-Gunakan Node.js 24 dan npm. Jalankan Spring Boot lokal lebih dulu, lalu jalankan perintah berikut dari folder `frontend`.
+Gunakan Node.js 24 dengan npm dan jalankan [backend](../backend/README.md) terlebih dahulu. Dari direktori `frontend`, jalankan:
 
-```powershell
+```bash
 npm ci
 npm run dev
 ```
 
-Buka [http://localhost:5173](http://localhost:5173). Vite meneruskan `/api/` ke `http://127.0.0.1:8080`. Untuk build Docker, Nginx melayani hasil build dan meneruskan API dalam jaringan Compose.
+Aplikasi tersedia di [http://localhost:5173](http://localhost:5173). Vite meneruskan permintaan `/api/` ke Spring Boot di `http://127.0.0.1:8080`. Pada konfigurasi [Docker Compose](../README.md), Nginx melayani aset hasil build dan meneruskan permintaan API melalui jaringan kontainer.
 
-```powershell
+## Struktur sumber
+
+| Lokasi | Tanggung jawab |
+| --- | --- |
+| `src/router/index.js` | Rute halaman dan pemeriksaan sesi serta peran. |
+| `src/views/` | Halaman pengunjung, anggota, dan petugas. |
+| `src/components/` | Komponen antarmuka yang digunakan kembali. |
+| `src/layout/` | Layout, navigasi, dan konfigurasi tema Sakai. |
+| `src/service/digipusApi.ts` | Permintaan API, cookie sesi, dan token CSRF. |
+
+## Pemeriksaan build
+
+```bash
 npm run type-check
 npm run build
 ```
 
-Rute navigasi disimpan di `src/router/index.js`. Halaman anggota dan petugas ada di `src/views`. Panggilan Spring Boot menggunakan `src/service/digipusApi.ts`. Tema dan layout Sakai tetap digunakan. Lihat [lisensi template](LICENSE.md).
+Vite menulis hasil build ke `dist/`. Atribusi dan ketentuan penggunaan template tercantum dalam [lisensi Sakai](LICENSE.md).

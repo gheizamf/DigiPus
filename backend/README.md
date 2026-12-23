@@ -1,10 +1,12 @@
 # Backend DigiPus
 
-Java 21, Spring Boot, PostgreSQL, dan Flyway. Cara tercepat menjalankan aplikasi lengkap adalah [Docker Compose di README utama](../README.md).
+Backend Spring Boot menangani autentikasi, katalog, peminjaman, antrean, notifikasi, dan penyimpanan PDF privat. Aplikasi menggunakan Java 21, PostgreSQL, dan migrasi Flyway. Untuk menjalankan seluruh layanan dalam kontainer, lihat [README utama](../README.md).
 
-## IntelliJ IDEA dan PostgreSQL lokal
+## Pengembangan lokal di IntelliJ IDEA
 
-Buka `pom.xml` sebagai proyek Maven dan pilih JDK 21. Siapkan database PostgreSQL lokal beserta role yang memiliki izin membuat objek dalam skema database. Dari PowerShell di folder `backend`, sesuaikan URL dan user berikut, lalu isi kata sandi saat diminta.
+1. Buka `backend/pom.xml` sebagai proyek Maven dan gunakan JDK 21.
+2. Siapkan database PostgreSQL dan role aplikasi yang memiliki izin untuk membuat objek pada skema database. Flyway menjalankan migrasi saat startup.
+3. Dari PowerShell di folder `backend`, sesuaikan URL dan nama pengguna berikut, lalu jalankan aplikasi. Kata sandi database diminta saat perintah dijalankan.
 
 ```powershell
 $env:DIGIPUS_DB_URL = 'jdbc:postgresql://127.0.0.1:5432/digipus'
@@ -12,27 +14,41 @@ $env:DIGIPUS_DB_USER = 'digipus_app'
 $env:DIGIPUS_DB_PASSWORD = [System.Net.NetworkCredential]::new(
     '', (Read-Host 'Kata sandi PostgreSQL' -AsSecureString)
 ).Password
+
 $env:SPRING_PROFILES_ACTIVE = 'demo'
 $env:DIGIPUS_MEMBER_PASSWORD = 'DigiPus-Anggota-Uji-26'
 $env:DIGIPUS_STAFF_PASSWORD = 'DigiPus-Petugas-Uji-26'
+
 .\mvnw.cmd spring-boot:run
 ```
 
-Backend lokal mendengarkan di `127.0.0.1:8080`. Di macOS dan Linux, gunakan Maven Wrapper dengan `sh ./mvnw spring-boot:run` serta sintaks variabel lingkungan untuk shell setempat. Profil demo membuat akun contoh ketika belum ada di database. Nilai demo pada startup tidak mengganti kata sandi akun yang sudah ada.
+API lokal tersedia di `http://127.0.0.1:8080`. Pada macOS dan Linux, gunakan variabel lingkungan yang sama dengan sintaks shell setempat, lalu jalankan `sh ./mvnw spring-boot:run`.
 
-Untuk menguji pendaftaran dengan SMTP di luar Compose, tetapkan `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `DIGIPUS_MAIL_FROM` dan `DIGIPUS_PUBLIC_ORIGIN` sesuai konfigurasi penyedia dan alamat frontend. Pengaturan SMTP bawaan memakai STARTTLS port 587. Mailpit Compose sudah dikonfigurasi di `compose.yaml`.
+Profil `demo` menyiapkan akun contoh apabila akun tersebut belum tersedia. Kata sandi akun yang sudah tersimpan di PostgreSQL tetap berlaku.
+
+## Verifikasi email
+
+Docker Compose menggunakan Mailpit. Untuk SMTP di luar Compose, atur `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, dan `DIGIPUS_MAIL_FROM`. Tetapkan `DIGIPUS_PUBLIC_ORIGIN` ke alamat frontend yang dapat diakses penerima tautan. Konfigurasi SMTP bawaan memakai STARTTLS pada port 587.
 
 ## API utama
 
-| Akses | API | Kegunaan |
+| Akses | Endpoint | Fungsi |
 | --- | --- | --- |
-| Publik | `GET /api/books`, `GET /api/books/{id}`, `GET /api/books/{id}/cover` | Katalog, metadata, dan cover. |
+| Publik | `GET /api/books`, `GET /api/books/{id}`, `GET /api/books/{id}/cover` | Katalog, detail, dan cover buku. |
 | Publik | `POST /api/accounts/register`, `POST /api/accounts/verify` | Minta tautan dengan `email`, lalu aktifkan akun dengan `token`, `name`, dan `password`. |
-| Sesi | `GET /api/session/csrf`, `POST /api/session/login`, `GET /api/session/me`, `POST /api/session/logout` | Token CSRF dan sesi login. |
-| Petugas | `/api/staff/books`, `/api/staff/books/{id}/pdf`, `/api/staff/books/{id}/cover` | Kelola metadata dan unggah aset. |
+| Sesi | `GET /api/session/csrf`, `POST /api/session/login`, `GET /api/session/me`, `POST /api/session/logout` | Ambil token CSRF, masuk, lihat profil, dan keluar. |
+| Petugas | `/api/staff/books`, `POST /api/staff/books/{id}/pdf`, `PUT /api/staff/books/{id}/cover` | Kelola koleksi dan unggah aset. |
 | Petugas | `GET /api/staff/dashboard`, `GET /api/staff/loans`, `/api/staff/policy` | Statistik, daftar pinjaman, dan kebijakan. |
-| Anggota | `/api/member/**`, `/api/books/{id}/reader/**` | Pinjaman, antrean, jadwal, notifikasi, dan akses baca. |
+| Anggota | `/api/member/**`, `/api/books/{id}/reader/**` | Aktivitas anggota dan akses pembaca. |
 
-Mutasi memakai cookie sesi beserta token dari `GET /api/session/csrf`. Login menerima form `username` dan `password`. PDF asli tersimpan di lokasi `DIGIPUS_PDF_DIRECTORY`; reader menyajikan gambar halaman setelah mengecek pinjaman aktif. Jangan ubah migrasi Flyway yang sudah diterapkan pada database bersama.
+Login menerima data formulir `username` dan `password`. Klien mengambil token dari `GET /api/session/csrf` dan mengirimkannya melalui header yang dikembalikan ketika menjalankan operasi mutasi. Operasi yang memerlukan pengguna aktif juga mengandalkan cookie sesi.
 
-Jalankan `.\mvnw.cmd verify` dari PowerShell untuk verifikasi build Maven.
+## Penyimpanan dan migrasi
+
+File PDF asli tersimpan di direktori yang ditentukan oleh `DIGIPUS_PDF_DIRECTORY`. Backend memeriksa pinjaman aktif sebelum menyajikan gambar halaman. Perubahan skema baru ditambahkan melalui migrasi Flyway dengan versi berikutnya.
+
+## Verifikasi build
+
+```powershell
+.\mvnw.cmd verify
+```

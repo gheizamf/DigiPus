@@ -9,7 +9,7 @@ DigiPus adalah aplikasi perpustakaan digital. Anggota dapat mendaftar, meminjam 
 Siapkan Git dan Docker Desktop dalam mode Linux containers, atau Docker Engine dengan plugin Compose. Salin URL HTTPS dari menu **Code** pada halaman repository GitHub.
 
 ```powershell
-git clone https://github.com/NAMA-AKUN/DigiPus.git
+git clone https://github.com/gheizamf/DigiPus.git
 cd DigiPus
 docker compose up --build
 ```

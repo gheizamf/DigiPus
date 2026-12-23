@@ -1,0 +1,71 @@
+name: digipus
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: digipus
+      POSTGRES_USER: digipus_app
+      POSTGRES_PASSWORD: ${DIGIPUS_COMPOSE_DB_PASSWORD:-digipus-local-db-2026}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    ports:
+      - "127.0.0.1:${DIGIPUS_MAILPIT_PORT:-8025}:8025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mailpit_data:/data
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      SERVER_ADDRESS: 0.0.0.0
+      DIGIPUS_DB_URL: jdbc:postgresql://db:5432/digipus
+      DIGIPUS_DB_USER: digipus_app
+      DIGIPUS_DB_PASSWORD: ${DIGIPUS_COMPOSE_DB_PASSWORD:-digipus-local-db-2026}
+      DIGIPUS_MEMBER_PASSWORD: ${DIGIPUS_COMPOSE_MEMBER_PASSWORD:-DigiPus-Anggota-Uji-26}
+      DIGIPUS_STAFF_PASSWORD: ${DIGIPUS_COMPOSE_STAFF_PASSWORD:-DigiPus-Petugas-Uji-26}
+      DIGIPUS_PDF_DIRECTORY: /app/private-data/pdfs
+      SPRING_MAIL_HOST: mailpit
+      DIGIPUS_MAIL_FROM: digipus@example.test
+      DIGIPUS_SMTP_PORT: "1025"
+      DIGIPUS_SMTP_AUTH: "false"
+      DIGIPUS_SMTP_STARTTLS: "false"
+      DIGIPUS_SMTP_SSL: "false"
+      DIGIPUS_PUBLIC_ORIGIN: http://localhost:${DIGIPUS_FRONTEND_PORT:-5173}
+    volumes:
+      - pdf_data:/app/private-data
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/books?size=1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${DIGIPUS_FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  pdf_data:
+  mailpit_data:

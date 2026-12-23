@@ -1,0 +1,73 @@
+.digipus-shell .digipus-topbar {
+    border-block-end: 1px solid var(--surface-border);
+}
+
+.digipus-shell .digipus-sidebar {
+    border: 1px solid var(--surface-border);
+}
+
+.digipus-topbar-search {
+    display: none;
+}
+
+.digipus-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+    min-block-size: clamp(19rem, 34vw, 28rem);
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: var(--content-border-radius, 1rem);
+    background: var(--p-surface-900, #18181b);
+    color: var(--p-surface-0, #fff);
+}
+
+.digipus-hero-image {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% center;
+}
+
+.digipus-hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: '';
+    background: linear-gradient(90deg, rgb(0 0 0 / 86%) 0%, rgb(0 0 0 / 66%) 53%, rgb(0 0 0 / 18%) 100%);
+}
+
+.digipus-hero-content {
+    max-inline-size: 34rem;
+}
+
+.digipus-hero .digipus-hero-content h1 {
+    color: inherit;
+}
+
+.digipus-hero .p-button-outlined {
+    color: inherit;
+    border-color: currentColor;
+}
+
+.digipus-hero .p-button-outlined:hover {
+    color: inherit;
+    background: rgb(255 255 255 / 12%);
+}
+
+@media (min-width: 1024px) {
+    .digipus-topbar-search {
+        display: flex;
+        flex: 1 1 24rem;
+        max-inline-size: 28rem;
+        margin-inline: 1.5rem;
+    }
+
+    .digipus-mobile-search {
+        display: none;
+    }
+}

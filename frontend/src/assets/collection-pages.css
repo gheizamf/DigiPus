@@ -1,0 +1,26 @@
+.collection-page { display: grid; gap: clamp(1.25rem, 3vw, 2rem); min-inline-size: 0; }
+.collection-page h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 650; }
+.collection-page h2 { margin: 0; font-size: 1.2rem; font-weight: 650; }
+.collection-page .collection-heading > p { margin: .5rem 0 0; color: var(--text-color-secondary); }
+.collection-surface { padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--surface-border); border-radius: var(--content-border-radius, .75rem); background: var(--surface-card); min-inline-size: 0; }
+.collection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); list-style: none; padding: 0; margin: 0; gap: 1rem; }
+.collection-empty { display: grid; justify-items: start; gap: .75rem; padding-block: 1.5rem; }
+.collection-empty p { margin: 0; color: var(--text-color-secondary); }
+.collection-layout-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.collection-rows { display: grid; gap: .75rem; list-style: none; margin: 0; padding: 0; }
+.collection-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem; padding: 1rem; border: 1px solid var(--surface-border); border-radius: var(--content-border-radius, .75rem); }
+.collection-row-main { flex: 1 1 13rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.collection-row h3 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+.collection-row p { margin: .35rem 0 0; color: var(--text-color-secondary); }
+.collection-meta { font-variant-numeric: tabular-nums; }
+.collection-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.collection-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, .45fr); gap: .75rem; }
+.collection-filter { display: grid; gap: .35rem; min-inline-size: 0; }
+.collection-filter label { font-weight: 600; }
+.collection-page .p-tablist-tab-list { flex-wrap: wrap; }
+.collection-page :focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+@media (max-width: 39rem) {
+    .collection-filters { grid-template-columns: minmax(0, 1fr); }
+    .collection-actions { flex-basis: 100%; }
+    .collection-page .p-tab { padding-inline: .6rem; white-space: normal; }
+}

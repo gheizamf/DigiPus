@@ -47,7 +47,7 @@ async function leaveSession() {
             </button>
 
             <RouterLink to="/" class="layout-topbar-logo">
-                <i class="pi pi-book text-2xl" aria-hidden="true"></i>
+<!--                <i class="pi pi-book text-2xl" aria-hidden="true"></i>-->
                 <span class="text-primary font-bold">DigiPus</span>
             </RouterLink>
         </div>

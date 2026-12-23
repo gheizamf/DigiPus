@@ -36,8 +36,8 @@ Akun berikut tersedia untuk demo lokal:
 
 | Peran | Alamat email | Kata sandi |
 | --- | --- | --- |
-| Petugas | `petugas@kampus.example` | `DigiPus-Petugas-Uji-26` |
-| Anggota | `anggota@kampus.example` | `DigiPus-Anggota-Uji-26` |
+| Petugas | `petugas@kampus.example` | `DigiPus-Petugas` |
+| Anggota | `anggota@kampus.example` | `DigiPus-Anggota` |
 
 ## What it does
 
@@ -57,3 +57,28 @@ Gunakan `docker compose ps` untuk memeriksa status layanan dan `docker compose l
 ## Credits
 
 Antarmuka menggunakan [Sakai oleh PrimeTek](frontend/LICENSE.md).
+
+## Pengiriman tautan verifikasi lewat Gmail
+
+Konfigurasi Compose standar mengirim email ke Mailpit untuk pengujian. Aktifkan
+konfigurasi Gmail untuk mengirim tautan verifikasi ke alamat Gmail, Outlook,
+atau domain lain yang dimasukkan anggota saat mendaftar.
+
+1. Salin `.env.example` ke `.env` jika belum ada. Isi `DIGIPUS_GMAIL_USER`
+   dengan alamat Gmail pengirim dan `DIGIPUS_GMAIL_APP_PASSWORD` dengan
+   [App Password Google](https://support.google.com/accounts/answer/185833).
+   Simpan kredensial di `.env` lokal, yang diabaikan Git.
+2. Jika penerima membuka tautan dari perangkat lain, isi
+   `DIGIPUS_EMAIL_LINK_ORIGIN` dengan URL HTTPS frontend yang bisa diakses
+   penerima. Untuk membuka tautan di komputer host, gunakan pengaturan localhost.
+3. Jalankan Compose dengan kedua file. Jika sebelumnya memakai `-p`, gunakan
+   nama proyek yang sama agar Compose memakai volume yang sama.
+
+```powershell
+docker compose -f compose.yaml -f compose.gmail.yaml up -d --build
+```
+
+Daftar memakai alamat email yang belum aktif, lalu buka email **Verifikasi email
+DigiPus** dari kotak masuk penerima. Klik tautan dan selesaikan aktivasi dalam
+30 menit. Jika pesan belum muncul, periksa Spam dan log backend tanpa membagikan
+App Password atau token verifikasi.

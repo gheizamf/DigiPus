@@ -1,33 +1,53 @@
-# Frontend DigiPus
+# DigiPus Frontend
 
-Frontend DigiPus menyediakan katalog, area anggota, pembaca e-book, serta dashboard dan pengelolaan koleksi untuk petugas. Antarmuka dibangun dengan Vue 3, TypeScript, Vite, dan PrimeVue Sakai.
+Antarmuka web DigiPus untuk katalog e-book, ruang baca anggota, dan pengelolaan koleksi oleh petugas. Aplikasi menggunakan Vue 3, TypeScript, dan komponen PrimeVue Sakai.
 
-## Pengembangan lokal
+## Requirements
 
-Gunakan Node.js 24 dengan npm dan jalankan [backend](../backend/README.md) terlebih dahulu. Dari direktori `frontend`, jalankan:
+- Node.js 24 dan npm, sesuai lingkungan build pada [Dockerfile](Dockerfile).
+- Backend DigiPus yang dapat diakses dari lingkungan pengembangan. Lihat [panduan backend](../backend/README.md#quick-start).
+
+## Installation
+
+Jalankan dari direktori `frontend/`.
 
 ```bash
 npm ci
+```
+
+## Configuration
+
+Saat pengembangan, [konfigurasi Vite](vite.config.mjs) meneruskan permintaan `/api/` ke `http://127.0.0.1:8080`. Jalankan backend pada alamat tersebut sebelum membuka Katalog. Pada instalasi Docker Compose, [Nginx](nginx.conf) melayani aset frontend dan meneruskan API ke layanan backend.
+
+## Quick start
+
+```bash
 npm run dev
 ```
 
-Aplikasi tersedia di [http://localhost:5173](http://localhost:5173). Vite meneruskan permintaan `/api/` ke Spring Boot di `http://127.0.0.1:8080`. Pada konfigurasi [Docker Compose](../README.md), Nginx melayani aset hasil build dan meneruskan permintaan API melalui jaringan kontainer.
+Buka [DigiPus](http://localhost:5173), pilih **Katalog Buku**, lalu buka detail salah satu judul. Jika API terhubung, daftar dan detail buku tampil dari data backend.
 
-## Struktur sumber
+## Documentation
 
-| Lokasi | Tanggung jawab |
+| Lokasi | Isi |
 | --- | --- |
-| `src/router/index.js` | Rute halaman dan pemeriksaan sesi serta peran. |
-| `src/views/` | Halaman pengunjung, anggota, dan petugas. |
-| `src/components/` | Komponen antarmuka yang digunakan kembali. |
-| `src/layout/` | Layout, navigasi, dan konfigurasi tema Sakai. |
-| `src/service/digipusApi.ts` | Permintaan API, cookie sesi, dan token CSRF. |
+| [`src/router/index.js`](src/router/index.js) | Rute dan pemeriksaan akses halaman. |
+| [`src/views/`](src/views/) | Halaman pengunjung, anggota, dan petugas. |
+| [`src/components/`](src/components/) | Komponen katalog, formulir, dan pembaca. |
+| [`src/layout/`](src/layout/) | Tata letak, navigasi, dan tema Sakai. |
+| [`src/service/digipusApi.ts`](src/service/digipusApi.ts) | Klien API, sesi, dan token CSRF. |
 
-## Pemeriksaan build
+Pengembangan seluruh layanan dengan Docker dijelaskan di [README proyek](../README.md#installation).
+
+## Testing
 
 ```bash
 npm run type-check
 npm run build
 ```
 
-Vite menulis hasil build ke `dist/`. Atribusi dan ketentuan penggunaan template tercantum dalam [lisensi Sakai](LICENSE.md).
+Vite menulis hasil build ke `dist/`.
+
+## Credits
+
+Antarmuka menggunakan [template Sakai oleh PrimeTek](LICENSE.md).

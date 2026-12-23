@@ -65,3 +65,8 @@ Untuk menjalankan backend bersama frontend, PostgreSQL, dan Mailpit, ikuti [inst
 ```powershell
 .\mvnw.cmd verify
 ```
+
+Untuk menjalankan pengiriman Gmail dari container, ikuti [konfigurasi Gmail
+SMTP](../README.md#pengiriman-tautan-verifikasi-lewat-gmail) di README utama.
+Endpoint `POST /api/accounts/register` mengirim tautan aktivasi melalui
+`JavaMailSender` ke alamat yang diajukan anggota.

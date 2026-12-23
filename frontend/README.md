@@ -1,57 +1,57 @@
 # DigiPus Frontend
 
-Antarmuka web DigiPus untuk katalog e-book, ruang baca anggota, dan pengelolaan koleksi oleh petugas. Aplikasi menggunakan Vue 3, TypeScript, dan komponen PrimeVue Sakai.
+The DigiPus web interface uses Vue 3, TypeScript, and PrimeVue Sakai. It provides the public catalog, the member reading area, and the staff dashboard.
+
+| Role | Main pages |
+| --- | --- |
+| Visitor | Home, catalog, book details, registration, and sign-in. |
+| Member | My Shelf, e-book reader, queue, reading schedule, and notifications. |
+| Staff | Dashboard, collection management, and lending policies. |
 
 ## Requirements
 
-- Node.js 24 dan npm, sesuai lingkungan build pada [Dockerfile](Dockerfile).
-- Backend DigiPus yang dapat diakses dari lingkungan pengembangan. Lihat [panduan backend](../backend/README.md#quick-start).
+- Node.js 24 and npm, matching the build environment in the [Dockerfile](Dockerfile).
+- A running DigiPus backend. See [Start the backend](../backend/README.md#start-the-backend).
 
-## Installation
+For the complete stack, follow the [Docker Compose installation guide](../README.md#installation).
 
-Jalankan dari direktori `frontend/`.
+## Local development
+
+From the repository root, run:
 
 ```bash
+cd frontend
 npm ci
-```
-
-## Configuration
-
-Saat pengembangan, [konfigurasi Vite](vite.config.mjs) meneruskan permintaan `/api/` ke `http://127.0.0.1:8080`. Jalankan backend pada alamat tersebut sebelum membuka Katalog. Pada instalasi Docker Compose, [Nginx](nginx.conf) melayani aset frontend dan meneruskan API ke layanan backend.
-
-## Quick start
-
-```bash
 npm run dev
 ```
 
-Buka [DigiPus](http://localhost:5173), pilih **Katalog Buku**, lalu buka detail salah satu judul. Jika API terhubung, daftar dan detail buku tampil dari data backend.
+During development, the [Vite configuration](vite.config.mjs) proxies `/api/` to `http://127.0.0.1:8080`. Start the backend at that address before testing the catalog. In Docker Compose, [Nginx](nginx.conf) serves the frontend assets and forwards API requests to Spring Boot.
 
-### Pendaftaran dan aktivasi
+Open [DigiPus](http://localhost:5173), select **Katalog Buku** (Book Catalog), and open a book. The catalog and detail page load their data from the API.
 
-Buka **Daftar** dan masukkan alamat email yang bisa diakses. Backend mengirim pesan **Verifikasi email DigiPus**. Buka tautannya dalam 30 menit, lengkapi profil, lalu klik **Aktifkan akun**. Kredensial SMTP dikonfigurasi di backend melalui [panduan konfigurasi proyek](../README.md#konfigurasi).
+### Registration and activation
 
-## Documentation
+Select **Daftar** (Register) and enter an address you can access. The backend sends **Verifikasi email DigiPus** to that address. Open the link within 30 minutes, complete the profile, and select **Aktifkan akun** (Activate account). Configure the sender using the [Gmail SMTP setup guide](../README.md#gmail-smtp-setup).
 
-| Lokasi | Isi |
+## Source structure
+
+| Location | Contents |
 | --- | --- |
-| [`src/router/index.js`](src/router/index.js) | Rute dan pemeriksaan akses halaman. |
-| [`src/views/`](src/views/) | Halaman pengunjung, anggota, dan petugas. |
-| [`src/components/`](src/components/) | Komponen katalog, formulir, dan pembaca. |
-| [`src/layout/`](src/layout/) | Tata letak, navigasi, dan tema Sakai. |
-| [`src/service/digipusApi.ts`](src/service/digipusApi.ts) | Klien API, sesi, dan token CSRF. |
+| [`src/router/index.js`](src/router/index.js) | Routes and page access checks. |
+| [`src/views/`](src/views/) | Visitor, member, and staff pages. |
+| [`src/components/`](src/components/) | Catalog, form, and reader components. |
+| [`src/layout/`](src/layout/) | Sakai layout, navigation, and theme controls. |
+| [`src/service/digipusApi.ts`](src/service/digipusApi.ts) | API client, session handling, and CSRF tokens. |
 
-Pengembangan seluruh layanan dengan Docker dijelaskan di [README proyek](../README.md#instalasi).
-
-## Testing
+## Build verification
 
 ```bash
 npm run type-check
 npm run build
 ```
 
-Vite menulis hasil build ke `dist/`.
+Vite writes the production build to `dist/`.
 
-## Credits
+## License and credits
 
-Antarmuka menggunakan [template Sakai oleh PrimeTek](LICENSE.md).
+The interface uses the [Sakai template by PrimeTek](LICENSE.md).

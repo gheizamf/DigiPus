@@ -9,27 +9,30 @@ DigiPus adalah aplikasi perpustakaan digital untuk mengelola koleksi dan peminja
 
 ## Installation
 
-```bash
-git clone https://github.com/gheizamf/DigiPus.git
-cd DigiPus
-docker compose up --build
-```
+1. Clone repositori dan buka folder DigiPus di terminal.
+2. Salin [`.env.example`](.env.example) ke `.env`.
+3. Isi alamat Gmail pengirim dan App Password sesuai bagian [Configuration](#configuration).
+4. Jalankan `docker compose up --build`.
 
-Compose menjalankan frontend, Spring Boot, PostgreSQL, dan Mailpit. Flyway menerapkan migrasi dan mengisi katalog awal. Aplikasi tersedia di [localhost:5173](http://localhost:5173) setelah layanan selesai dimulai.
+Compose menjalankan Vue, Spring Boot, dan PostgreSQL. Flyway menerapkan migrasi dan mengisi katalog awal. Buka [localhost:5173](http://localhost:5173) setelah layanan siap.
 
 ## Configuration
 
-Konfigurasi bawaan dapat dijalankan tanpa file `.env`. Salin [`.env.example`](.env.example) ke `.env` jika perlu menyesuaikan port aplikasi atau Mailpit. Tautan verifikasi mengikuti port aplikasi yang dikonfigurasi.
+DigiPus mengirim tautan aktivasi langsung ke alamat yang dimasukkan anggota saat mendaftar. Untuk mengaktifkan pengiriman, buat [App Password Google](https://support.google.com/accounts/answer/185833) pada akun pengirim dengan Verifikasi 2 Langkah aktif. Simpan kredensial di `.env` lokal yang diabaikan Git.
 
-| Variabel | Bawaan | Fungsi |
-| --- | --- | --- |
-| `DIGIPUS_FRONTEND_PORT` | `5173` | Port aplikasi di host. |
-| `DIGIPUS_MAILPIT_PORT` | `8025` | Port inbox email pengujian. |
+| Variabel | Fungsi |
+| --- | --- |
+| `DIGIPUS_GMAIL_USER` | Alamat Gmail pengirim. Wajib. |
+| `DIGIPUS_GMAIL_APP_PASSWORD` | App Password Google 16 karakter tanpa spasi pemisah. Wajib. |
+| `DIGIPUS_FRONTEND_PORT` | Port frontend di host. Bawaan `5173`. |
+| `DIGIPUS_EMAIL_LINK_ORIGIN` | URL frontend pada tautan aktivasi. Bawaan `http://localhost:5173`, mengikuti port frontend. Isi URL HTTPS yang dapat diakses penerima jika tautan dibuka dari perangkat lain. |
+
+Jika memperbarui instalasi lama, hapus baris `COMPOSE_FILE` dari `.env`, pertahankan nama proyek Compose yang digunakan sebelumnya, lalu jalankan `docker compose up -d --build --remove-orphans`. Perintah ini mempertahankan volume PostgreSQL dan PDF.
 
 ## Quick start
 
-1. Buka [DigiPus](http://localhost:5173), pilih **Daftar**, lalu masukkan alamat uji baru, misalnya `anggota.baru@example.test`.
-2. Buka tautan dari pesan verifikasi di [Mailpit](http://localhost:8025), lengkapi aktivasi, lalu masuk.
+1. Buka [DigiPus](http://localhost:5173), pilih **Daftar**, lalu masukkan alamat email yang dapat kamu akses.
+2. Di kotak surat alamat tersebut, buka **Verifikasi email DigiPus** dan klik tautannya dalam 30 menit untuk menyelesaikan aktivasi.
 3. Pilih judul yang tersedia dari Katalog. Setelah peminjaman berhasil, lihat jatuh tempo di **Rak Saya**. Jika judul memiliki PDF, buka **Baca Buku** dari pinjaman aktif.
 
 Akun berikut tersedia untuk demo lokal:
@@ -52,33 +55,8 @@ Akun berikut tersedia untuk demo lokal:
 | Frontend | Vue 3, TypeScript, PrimeVue Sakai, Vite | [Menjalankan Vite dan build frontend](frontend/README.md) |
 | Backend | Java 21, Spring Boot, PostgreSQL, Flyway | [Konfigurasi IntelliJ, SMTP, dan API](backend/README.md) |
 
-Gunakan `docker compose ps` untuk memeriksa status layanan dan `docker compose logs --tail 100 backend` untuk membaca log startup. `docker compose down` menghentikan layanan dan mempertahankan volume PostgreSQL, PDF, serta inbox Mailpit.
+Gunakan `docker compose ps` untuk memeriksa status layanan dan `docker compose logs --tail 100 backend` untuk membaca log startup. `docker compose down` menghentikan layanan dan mempertahankan volume PostgreSQL dan PDF.
 
 ## Credits
 
 Antarmuka menggunakan [Sakai oleh PrimeTek](frontend/LICENSE.md).
-
-## Pengiriman tautan verifikasi lewat Gmail
-
-Konfigurasi Compose standar mengirim email ke Mailpit untuk pengujian. Aktifkan
-konfigurasi Gmail untuk mengirim tautan verifikasi ke alamat Gmail, Outlook,
-atau domain lain yang dimasukkan anggota saat mendaftar.
-
-1. Salin `.env.example` ke `.env` jika belum ada. Isi `DIGIPUS_GMAIL_USER`
-   dengan alamat Gmail pengirim dan `DIGIPUS_GMAIL_APP_PASSWORD` dengan
-   [App Password Google](https://support.google.com/accounts/answer/185833).
-   Simpan kredensial di `.env` lokal, yang diabaikan Git.
-2. Jika penerima membuka tautan dari perangkat lain, isi
-   `DIGIPUS_EMAIL_LINK_ORIGIN` dengan URL HTTPS frontend yang bisa diakses
-   penerima. Untuk membuka tautan di komputer host, gunakan pengaturan localhost.
-3. Jalankan Compose dengan kedua file. Jika sebelumnya memakai `-p`, gunakan
-   nama proyek yang sama agar Compose memakai volume yang sama.
-
-```powershell
-docker compose -f compose.yaml -f compose.gmail.yaml up -d --build
-```
-
-Daftar memakai alamat email yang belum aktif, lalu buka email **Verifikasi email
-DigiPus** dari kotak masuk penerima. Klik tautan dan selesaikan aktivasi dalam
-30 menit. Jika pesan belum muncul, periksa Spam dan log backend tanpa membagikan
-App Password atau token verifikasi.

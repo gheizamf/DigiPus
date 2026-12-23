@@ -6,7 +6,7 @@ API Spring Boot untuk pendaftaran anggota, pengelolaan koleksi, dan sirkulasi e-
 
 - JDK 21.
 - Database PostgreSQL yang dapat diakses dan role aplikasi dengan izin untuk menjalankan migrasi.
-- Akses SMTP jika pendaftaran melalui email akan diuji di luar Docker Compose.
+- Akun Gmail pengirim dan App Password untuk mengirim tautan verifikasi anggota.
 
 ## Installation
 
@@ -28,8 +28,8 @@ Untuk menyiapkan akun demo pada database baru, atur variabel berikut di tab yang
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = 'demo'
-$env:DIGIPUS_MEMBER_PASSWORD = 'DigiPus-Anggota-Uji-26'
-$env:DIGIPUS_STAFF_PASSWORD = 'DigiPus-Petugas-Uji-26'
+$env:DIGIPUS_MEMBER_PASSWORD = 'DigiPus-Anggota'
+$env:DIGIPUS_STAFF_PASSWORD = 'DigiPus-Petugas'
 ```
 
 Untuk verifikasi melalui SMTP eksternal, tetapkan `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, dan `DIGIPUS_MAIL_FROM`. Gunakan `DIGIPUS_PUBLIC_ORIGIN` untuk alamat frontend pada tautan verifikasi. [Konfigurasi aplikasi](src/main/resources/application.properties) menggunakan port SMTP 587 dengan STARTTLS secara bawaan.
@@ -58,7 +58,7 @@ Klien memperoleh nama header dan token dari `GET /api/session/csrf` untuk permin
 
 Migrasi tersimpan di [`src/main/resources/db/migration/`](src/main/resources/db/migration/). Dokumen PDF asli tersimpan pada direktori `DIGIPUS_PDF_DIRECTORY`. API pembaca memeriksa pinjaman aktif sebelum menyajikan gambar halaman.
 
-Untuk menjalankan backend bersama frontend, PostgreSQL, dan Mailpit, ikuti [instalasi dengan Docker Compose](../README.md#installation).
+Untuk menjalankan backend bersama frontend dan PostgreSQL, ikuti [instalasi dengan Docker Compose](../README.md#installation).
 
 ## Testing
 
@@ -67,6 +67,6 @@ Untuk menjalankan backend bersama frontend, PostgreSQL, dan Mailpit, ikuti [inst
 ```
 
 Untuk menjalankan pengiriman Gmail dari container, ikuti [konfigurasi Gmail
-SMTP](../README.md#pengiriman-tautan-verifikasi-lewat-gmail) di README utama.
+SMTP](../README.md#configuration) di README utama.
 Endpoint `POST /api/accounts/register` mengirim tautan aktivasi melalui
 `JavaMailSender` ke alamat yang diajukan anggota.

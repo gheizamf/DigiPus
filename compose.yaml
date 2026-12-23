@@ -16,15 +16,6 @@ services:
       retries: 20
       start_period: 10s
 
-  mailpit:
-    image: axllent/mailpit:v1.27.4
-    ports:
-      - "127.0.0.1:${DIGIPUS_MAILPIT_PORT:-8025}:8025"
-    environment:
-      MP_DATABASE: /data/mailpit.db
-    volumes:
-      - mailpit_data:/data
-
   backend:
     build: ./backend
     environment:
@@ -36,20 +27,20 @@ services:
       DIGIPUS_MEMBER_PASSWORD: ${DIGIPUS_COMPOSE_MEMBER_PASSWORD:-DigiPus-Anggota}
       DIGIPUS_STAFF_PASSWORD: ${DIGIPUS_COMPOSE_STAFF_PASSWORD:-DigiPus-Petugas}
       DIGIPUS_PDF_DIRECTORY: /app/private-data/pdfs
-      SPRING_MAIL_HOST: mailpit
-      DIGIPUS_MAIL_FROM: digipus@example.test
-      DIGIPUS_SMTP_PORT: "1025"
-      DIGIPUS_SMTP_AUTH: "false"
-      DIGIPUS_SMTP_STARTTLS: "false"
+      SPRING_MAIL_HOST: smtp.gmail.com
+      SPRING_MAIL_USERNAME: "${DIGIPUS_GMAIL_USER:?Isi alamat Gmail pengirim di .env}"
+      SPRING_MAIL_PASSWORD: "${DIGIPUS_GMAIL_APP_PASSWORD:?Isi App Password Google di .env}"
+      DIGIPUS_MAIL_FROM: "${DIGIPUS_GMAIL_USER:?Isi alamat Gmail pengirim di .env}"
+      DIGIPUS_SMTP_PORT: "587"
+      DIGIPUS_SMTP_AUTH: "true"
+      DIGIPUS_SMTP_STARTTLS: "true"
       DIGIPUS_SMTP_SSL: "false"
-      DIGIPUS_PUBLIC_ORIGIN: http://localhost:${DIGIPUS_FRONTEND_PORT:-5173}
+      DIGIPUS_PUBLIC_ORIGIN: "${DIGIPUS_EMAIL_LINK_ORIGIN:-http://localhost:${DIGIPUS_FRONTEND_PORT:-5173}}"
     volumes:
       - pdf_data:/app/private-data
     depends_on:
       db:
         condition: service_healthy
-      mailpit:
-        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/books?size=1"]
       interval: 5s
@@ -68,4 +59,3 @@ services:
 volumes:
   postgres_data:
   pdf_data:
-  mailpit_data:

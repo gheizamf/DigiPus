@@ -138,6 +138,11 @@ export async function fetchCatalog(
     return { ...result, items: result.items.map(toBook) };
 }
 
+export async function fetchReaderInfo(id: string, signal?: AbortSignal): Promise<{ pageCount: number }> {
+    const response = await request('/api/books/' + encodeURIComponent(id) + '/reader', { signal });
+    return readJson<{ pageCount: number }>(response);
+}
+
 export async function fetchBook(id: string): Promise<Book> {
     const response = await request('/api/books/' + encodeURIComponent(id));
     return toBook(await readJson<ApiBook>(response));

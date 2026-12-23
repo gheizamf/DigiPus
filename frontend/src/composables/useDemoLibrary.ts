@@ -157,7 +157,17 @@ watch(() => session.value && session.value.role + ':' + session.value.email, () 
     if (consumers) void refreshLibrary();
 });
 
-async function mutate(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: object) {
+export const LOAN_CHANGED_EVENT = 'digipus:loan-changed';
+
+function notifyLoanChanged(bookId: string) {
+    try {
+        localStorage.setItem(LOAN_CHANGED_EVENT, JSON.stringify({ bookId, time: Date.now() }));
+    } catch {
+        // Pembaca tetap memeriksa akses ke server secara berkala.
+    }
+}
+
+async function mutate(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: object, afterSuccess?: () => void) {
     if (membersWrite) return false;
     membersWrite = true;
     const version = ownerVersion;
@@ -165,7 +175,9 @@ async function mutate(path: string, method: 'POST' | 'PUT' | 'DELETE', body?: ob
         await running;
         if (version !== ownerVersion) return false;
         await libraryRequest<unknown>(path, method, body);
-        return version === ownerVersion;
+        if (version !== ownerVersion) return false;
+        afterSuccess?.();
+        return true;
     } catch (cause) {
         if (version === ownerVersion) libraryError.value = errorMessage(cause);
         return false;
@@ -238,7 +250,9 @@ export function useDemoLibrary() {
         borrowBook: (id: string, durationDays: number) => mutate(bookPath(id) + '/loan', 'POST', { durationDays }),
         returnBook: (id: string) => {
             const loan = activeLoans.value.find((item) => item.bookId === id);
-            return loan ? mutate('/api/member/loans/' + loan.id + '/return', 'POST') : Promise.resolve(false);
+            return loan
+                ? mutate('/api/member/loans/' + loan.id + '/return', 'POST', undefined, () => notifyLoanChanged(id))
+                : Promise.resolve(false);
         },
         joinQueue: (id: string) => mutate(bookPath(id) + '/queue', 'POST'),
         leaveQueue: (id: string) => mutate(bookPath(id) + '/queue', 'DELETE'),
